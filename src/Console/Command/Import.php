@@ -49,10 +49,10 @@ class Import extends Command
     {
         return [
             new InputOption('file', null, InputOption::VALUE_REQUIRED, 'The file to read'),
-            new InputOption('types', null, InputOption::VALUE_REQUIRED, 'Codes of the contents, separated by commas'),
+            new InputOption('types', null, InputOption::VALUE_OPTIONAL, 'Codes of the contents, separated by commas'),
             new InputOption('overwrite', null, InputOption::VALUE_NONE, 'Replace existing entries'),
             new InputOption('test', null, InputOption::VALUE_NONE, 'Only show what would be changed'),
-            new InputOption('stores', null, InputOption::VALUE_REQUIRED, 'Other store views, for example german=de')
+            new InputOption('stores', null, InputOption::VALUE_OPTIONAL, 'Other store views, for example german=de')
         ];
     }
 

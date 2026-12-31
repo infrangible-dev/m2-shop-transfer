@@ -49,7 +49,7 @@ class Export extends Command
     {
         return [
             new InputOption('file', null, InputOption::VALUE_REQUIRED, 'The file to write'),
-            new InputOption('types', null, InputOption::VALUE_REQUIRED, 'Codes of the contents, separated by commas')
+            new InputOption('types', null, InputOption::VALUE_OPTIONAL, 'Codes of the contents, separated by commas')
         ];
     }
 
