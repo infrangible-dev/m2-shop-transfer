@@ -61,8 +61,8 @@ class BlockIds
         if ($this->identifiers === null) {
             $this->identifiers = [];
 
-            foreach ($this->collectionFactory->create() as $block) {
-                $this->identifiers[ $this->variables->intValue($block->getId()) ] =
+            foreach ($this->collectionFactory->create()->getItems() as $block) {
+                $this->identifiers[ $this->variables->intValue($block->getData('block_id')) ] =
                     $this->variables->stringValueOrDefault($block->getData('identifier'));
             }
         }
