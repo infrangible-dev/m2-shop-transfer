@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+use Infrangible\ShopTransfer\Block\Adminhtml\Transfer;
+use Magento\Framework\Escaper;
+
+/** @var Transfer $block */
+/** @var Escaper $escaper */
+?>
+<section class="admin__page-section">
+    <form action="<?= $escaper->escapeUrl($block->getUrl('*/*/export')) ?>" method="post">
+        <input name="form_key" type="hidden" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+        <fieldset class="admin__fieldset">
+            <legend class="admin__legend"><span><?= $escaper->escapeHtml(__('Export')) ?></span></legend>
+            <br>
+            <div class="admin__field">
+                <span class="admin__field-label"><span><?= $escaper->escapeHtml(__('Contents')) ?></span></span>
+                <div class="admin__field-control">
+                    <?php foreach ($block->getTypeLabels() as $code => $label): ?>
+                        <div class="admin__field admin__field-option">
+                            <input type="checkbox" class="admin__control-checkbox" name="types[]" checked
+                                   id="export-<?= $escaper->escapeHtmlAttr($code) ?>"
+                                   value="<?= $escaper->escapeHtmlAttr($code) ?>">
+                            <label class="admin__field-label" for="export-<?= $escaper->escapeHtmlAttr($code) ?>">
+                                <span><?= $escaper->escapeHtml($label) ?></span>
+                            </label>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <button type="submit" class="action-secondary">
+                <span><?= $escaper->escapeHtml(__('Export')) ?></span>
+            </button>
+        </fieldset>
+    </form>
+</section>
+<section class="admin__page-section">
+    <form action="<?= $escaper->escapeUrl($block->getUrl('*/*/import')) ?>" method="post"
+          enctype="multipart/form-data">
+        <input name="form_key" type="hidden" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+        <fieldset class="admin__fieldset">
+            <legend class="admin__legend"><span><?= $escaper->escapeHtml(__('Import')) ?></span></legend>
+            <br>
+            <div class="admin__field _required">
+                <label class="admin__field-label" for="import-file">
+                    <span><?= $escaper->escapeHtml(__('JSON File')) ?></span>
+                </label>
+                <div class="admin__field-control">
+                    <input type="file" name="file" id="import-file" accept=".json" required>
+                </div>
+            </div>
+            <div class="admin__field">
+                <span class="admin__field-label"><span><?= $escaper->escapeHtml(__('Contents')) ?></span></span>
+                <div class="admin__field-control">
+                    <?php foreach ($block->getTypeLabels() as $code => $label): ?>
+                        <div class="admin__field admin__field-option">
+                            <input type="checkbox" class="admin__control-checkbox" name="types[]" checked
+                                   id="import-<?= $escaper->escapeHtmlAttr($code) ?>"
+                                   value="<?= $escaper->escapeHtmlAttr($code) ?>">
+                            <label class="admin__field-label" for="import-<?= $escaper->escapeHtmlAttr($code) ?>">
+                                <span><?= $escaper->escapeHtml($label) ?></span>
+                            </label>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <div class="admin__field">
+                <label class="admin__field-label" for="import-stores">
+                    <span><?= $escaper->escapeHtml(__('Other Store Views')) ?></span>
+                </label>
+                <div class="admin__field-control">
+                    <textarea class="admin__control-textarea" name="stores" id="import-stores" rows="3"></textarea>
+                    <div class="admin__field-note">
+                        <span><?= $escaper->escapeHtml(
+                            __('One per line, if the codes differ: code in the file=code in this shop')
+                        ) ?></span>
+                    </div>
+                </div>
+            </div>
+            <div class="admin__field admin__field-option">
+                <input type="checkbox" class="admin__control-checkbox" name="overwrite" id="import-overwrite" value="1">
+                <label class="admin__field-label" for="import-overwrite">
+                    <span><?= $escaper->escapeHtml(__('Replace existing contents')) ?></span>
+                </label>
+            </div>
+            <div class="admin__field admin__field-option">
+                <input type="checkbox" class="admin__control-checkbox" name="test" id="import-test" value="1" checked>
+                <label class="admin__field-label" for="import-test">
+                    <span><?= $escaper->escapeHtml(__('Only test, save nothing')) ?></span>
+                </label>
+            </div>
+            <button type="submit" class="action-secondary">
+                <span><?= $escaper->escapeHtml(__('Import')) ?></span>
+            </button>
+        </fieldset>
+    </form>
+</section>
