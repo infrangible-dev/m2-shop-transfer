@@ -197,7 +197,7 @@ abstract class AbstractType implements TypeInterface
     {
         $collection = $this->createCollection();
 
-        $model = $model ?? $collection->getNewEmptyItem();
+        $model ??= $collection->getNewEmptyItem();
 
         if (! $model instanceof AbstractModel) {
             throw new LogicException('The collection has no models');
