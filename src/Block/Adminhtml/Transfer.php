@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Infrangible\ShopTransfer\Block\Adminhtml;
 
+use Infrangible\ShopTransfer\Model\Type\TypeInterface;
 use Infrangible\ShopTransfer\Model\TypePool;
 use Magento\Backend\Block\Template;
 use Magento\Backend\Block\Template\Context;
@@ -38,12 +39,9 @@ class Transfer extends Template
      */
     public function getTypeLabels(): array
     {
-        $labels = [];
-
-        foreach ($this->typePool->getAllTypes() as $code => $type) {
-            $labels[ $code ] = $type->getLabel()->render();
-        }
-
-        return $labels;
+        return array_map(
+            static fn (TypeInterface $type): string => $type->getLabel()->render(),
+            $this->typePool->getAllTypes()
+        );
     }
 }

@@ -205,7 +205,9 @@ abstract class AbstractType implements TypeInterface
 
         $model->addData($values);
 
-        $collection->getResource()->save($model);
+        $resource = $collection->getResource();
+
+        $resource->save($model);
     }
 
     /**

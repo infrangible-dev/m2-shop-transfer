@@ -21,8 +21,8 @@ use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Redirect;
 use Magento\Framework\Exception\LocalizedException;
-use Magento\Framework\File\UploaderFactory;
 use Magento\Framework\Filesystem\Driver\File;
+use Magento\MediaStorage\Model\File\UploaderFactory;
 
 /**
  * Imports an uploaded file. The file is only read, not saved.
