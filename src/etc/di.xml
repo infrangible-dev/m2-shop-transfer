@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+
+<!--
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="infrangible_shop_transfer_export" xsi:type="object">Infrangible\ShopTransfer\Console\Command\Export</item>
+                <item name="infrangible_shop_transfer_import" xsi:type="object">Infrangible\ShopTransfer\Console\Command\Import</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Infrangible\ShopTransfer\Model\TypePool">
+        <arguments>
+            <argument name="types" xsi:type="array">
+                <item name="cms_block" xsi:type="object">Infrangible\ShopTransfer\Model\Type\CmsBlock</item>
+                <item name="cms_page" xsi:type="object">Infrangible\ShopTransfer\Model\Type\CmsPage</item>
+                <item name="widget" xsi:type="object">Infrangible\ShopTransfer\Model\Type\Widget</item>
+                <item name="email_template" xsi:type="object">Infrangible\ShopTransfer\Model\Type\EmailTemplate</item>
+                <item name="newsletter_template" xsi:type="object">Infrangible\ShopTransfer\Model\Type\NewsletterTemplate</item>
+            </argument>
+        </arguments>
+    </type>
+</config>
