@@ -10,14 +10,11 @@ declare(strict_types=1);
 
 namespace Infrangible\ShopTransfer\Model\Type;
 
-use Exception;
 use FeWeDev\Base\Variables;
 use Infrangible\ShopTransfer\Model\BlockIds;
 use Infrangible\ShopTransfer\Model\StoreCodes;
-use Magento\Cms\Model\BlockFactory;
-use Magento\Cms\Model\ResourceModel\Block as BlockResource;
 use Magento\Cms\Model\ResourceModel\Block\CollectionFactory;
-use Magento\Framework\Model\AbstractModel;
+use Magento\Framework\Model\ResourceModel\Db\Collection\AbstractCollection;
 use Magento\Framework\Phrase;
 
 /**
@@ -29,16 +26,12 @@ class CmsBlock extends AbstractCms
      * @param Variables $variables
      * @param StoreCodes $storeCodes
      * @param BlockIds $blockIds
-     * @param BlockFactory $modelFactory
-     * @param BlockResource $modelResource
      * @param CollectionFactory $collectionFactory
      */
     public function __construct(
         Variables $variables,
         StoreCodes $storeCodes,
         BlockIds $blockIds,
-        protected BlockFactory $modelFactory,
-        protected BlockResource $modelResource,
         protected CollectionFactory $collectionFactory
     ) {
         parent::__construct($variables, $storeCodes, $blockIds);
@@ -55,58 +48,12 @@ class CmsBlock extends AbstractCms
     }
 
     /**
-     * Returns the IDs of the store views.
+     * Creates the collection of all entries.
      *
-     * @param AbstractModel $model
-     *
-     * @return int[]
+     * @return AbstractCollection
      */
-    protected function getStoreIds(AbstractModel $model): array
+    protected function createCollection(): AbstractCollection
     {
-        return array_map(
-            $this->variables->intValue(...),
-            array_values($this->modelResource->lookupStoreIds($this->variables->intValue($model->getId())))
-        );
-    }
-
-    /**
-     * Returns the blocks.
-     *
-     * @param string|null $name null for all
-     *
-     * @return AbstractModel[]
-     */
-    protected function getModels(?string $name): array
-    {
-        $collection = $this->collectionFactory->create();
-
-        if ($name !== null) {
-            $collection->addFieldToFilter('identifier', ['eq' => $name]);
-        }
-
-        return array_filter($collection->getItems(), static fn (mixed $model): bool => $model instanceof AbstractModel);
-    }
-
-    /**
-     * Creates an empty block.
-     *
-     * @return AbstractModel
-     */
-    protected function createModel(): AbstractModel
-    {
-        return $this->modelFactory->create();
-    }
-
-    /**
-     * Saves a block.
-     *
-     * @param AbstractModel $model
-     *
-     * @return void
-     * @throws Exception
-     */
-    protected function saveModel(AbstractModel $model): void
-    {
-        $this->modelResource->save($model);
+        return $this->collectionFactory->create();
     }
 }

@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace Infrangible\ShopTransfer\Model;
 
 use Exception;
-use JsonException;
 use Magento\Framework\Exception\LocalizedException;
 
 /**
@@ -82,10 +81,10 @@ class Importer
      */
     private function decode(string $json): array
     {
-        try {
-            $content = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException $exception) {
-            throw new LocalizedException(__('The file is not valid: %1', $exception->getMessage()), $exception);
+        $content = json_decode($json, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new LocalizedException(__('The file is not valid: %1', json_last_error_msg()));
         }
 
         if (! is_array($content) || ($content[ 'format' ] ?? null) !== Exporter::FORMAT ||

@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Infrangible\ShopTransfer\Model;
 
 use Exception;
+use Infrangible\ShopTransfer\Model\Type\TypeInterface;
 
 /**
  * Writes contents to JSON.
@@ -40,11 +41,10 @@ class Exporter
      */
     public function export(?array $codes): string
     {
-        $data = [];
-
-        foreach ($this->typePool->getTypes($codes) as $code => $type) {
-            $data[ $code ] = $type->export();
-        }
+        $data = array_map(
+            static fn (TypeInterface $type): array => $type->export(),
+            $this->typePool->getTypes($codes)
+        );
 
         return json_encode(
             ['format' => self::FORMAT, 'version' => self::VERSION, 'data' => $data],

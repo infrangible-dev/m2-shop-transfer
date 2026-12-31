@@ -126,11 +126,14 @@ abstract class AbstractCms extends AbstractType
     }
 
     /**
-     * Returns the IDs of the store views.
+     * Returns the IDs of the store views, which the collection loads.
      *
      * @param AbstractModel $model
      *
      * @return int[]
      */
-    abstract protected function getStoreIds(AbstractModel $model): array;
+    private function getStoreIds(AbstractModel $model): array
+    {
+        return array_map($this->variables->intValue(...), array_values((array)$model->getData('store_id')));
+    }
 }

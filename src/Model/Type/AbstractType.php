@@ -14,8 +14,10 @@ use Exception;
 use FeWeDev\Base\Variables;
 use Infrangible\ShopTransfer\Model\Options;
 use Infrangible\ShopTransfer\Model\Result;
+use LogicException;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Model\AbstractModel;
+use Magento\Framework\Model\ResourceModel\Db\Collection\AbstractCollection;
 
 /**
  * Base of the types with one model per entry.
@@ -67,18 +69,12 @@ abstract class AbstractType implements TypeInterface
      */
     public function import(array $entry, Options $options): string
     {
-        $name = $this->getName($entry);
-
-        if ($name === '') {
-            throw new LocalizedException(__('The entry has no name.'));
-        }
-
         // also in test mode, to find missing store views and themes
         $values = $this->convertEntry($entry, $options);
 
         $existingModel = null;
 
-        foreach ($this->getModels($name) as $model) {
+        foreach ($this->getModels($this->getName($entry)) as $model) {
             if ($this->isSame($model, $values)) {
                 $existingModel = $model;
 
@@ -91,11 +87,7 @@ abstract class AbstractType implements TypeInterface
         }
 
         if (! $options->isTest) {
-            $model = $existingModel ?? $this->createModel();
-
-            $model->addData($values);
-
-            $this->saveModel($model);
+            $this->saveModel($existingModel, $values);
         }
 
         return $existingModel === null ? Result::CREATED : Result::UPDATED;
@@ -112,7 +104,9 @@ abstract class AbstractType implements TypeInterface
     {
         $entry = [];
 
-        foreach ($model->getData() as $key => $value) {
+        $values = $model->getData();
+
+        foreach (is_array($values) ? $values : [] as $key => $value) {
             if (($value === null || is_scalar($value)) && ! in_array($key, $this->getIgnoredFields(), true)) {
                 $entry[ (string)$key ] = $value;
             }
@@ -130,11 +124,14 @@ abstract class AbstractType implements TypeInterface
      * @phpstan-param array<string, mixed> $entry
      *
      * @return array<string, mixed>
-     * @throws LocalizedException if a store view or a theme does not exist
-     * @noinspection PhpUnusedParameterInspection
+     * @throws LocalizedException if the entry has no name, or a store view or a theme does not exist
      */
     protected function convertEntry(array $entry, Options $options): array
     {
+        if ($this->getName($entry) === '') {
+            throw new LocalizedException(__('The entry has no name.'));
+        }
+
         return array_diff_key($entry, array_flip($this->getIgnoredFields()));
     }
 
@@ -147,7 +144,6 @@ abstract class AbstractType implements TypeInterface
      * @phpstan-param array<string, mixed> $values
      *
      * @return bool
-     * @noinspection PhpUnusedParameterInspection
      */
     protected function isSame(AbstractModel $model, array $values): bool
     {
@@ -175,22 +171,47 @@ abstract class AbstractType implements TypeInterface
      *
      * @return AbstractModel[]
      */
-    abstract protected function getModels(?string $name): array;
+    protected function getModels(?string $name): array
+    {
+        $collection = $this->createCollection();
+
+        if ($name !== null) {
+            $collection->addFieldToFilter($this->getNameField(), ['eq' => $name]);
+        }
+
+        return array_filter($collection->getItems(), static fn (mixed $model): bool => $model instanceof AbstractModel);
+    }
 
     /**
-     * Creates an empty model.
+     * Saves the values in a model.
      *
-     * @return AbstractModel
-     */
-    abstract protected function createModel(): AbstractModel;
-
-    /**
-     * Saves a model.
+     * @param AbstractModel|null $model null for a new one
+     * @param array $values
      *
-     * @param AbstractModel $model
+     * @phpstan-param array<string, mixed> $values
      *
      * @return void
      * @throws Exception
      */
-    abstract protected function saveModel(AbstractModel $model): void;
+    private function saveModel(?AbstractModel $model, array $values): void
+    {
+        $collection = $this->createCollection();
+
+        $model = $model ?? $collection->getNewEmptyItem();
+
+        if (! $model instanceof AbstractModel) {
+            throw new LogicException('The collection has no models');
+        }
+
+        $model->addData($values);
+
+        $collection->getResource()->save($model);
+    }
+
+    /**
+     * Creates the collection of all entries.
+     *
+     * @return AbstractCollection
+     */
+    abstract protected function createCollection(): AbstractCollection;
 }
