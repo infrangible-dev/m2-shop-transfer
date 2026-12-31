@@ -35,7 +35,16 @@ class ImporterTest extends TestCase
     public function testFailure(): void
     {
         $results = $this->createImporter()->import(
-            $this->createJson(['test' => [['name' => 'broken'], ['name' => 'fine']], 'other' => [['name' => 'x']]]),
+            (string)json_encode(
+                [
+                    'format'  => Exporter::FORMAT,
+                    'version' => Exporter::VERSION,
+                    'data'    => [
+                        'test'  => [['name' => 'broken'], ['name' => 'fine']],
+                        'other' => [['name' => 'x']]
+                    ]
+                ]
+            ),
             null,
             new Options()
         );
@@ -76,20 +85,6 @@ class ImporterTest extends TestCase
             'other JSON'    => ['{"data": {}}'],
             'other version' => ['{"format": "infrangible-shop-transfer", "version": 99, "data": {}}']
         ];
-    }
-
-    /**
-     * Creates the content of a file.
-     *
-     * @param array $data
-     *
-     * @phpstan-param array<string, mixed> $data
-     *
-     * @return string
-     */
-    private function createJson(array $data): string
-    {
-        return (string)json_encode(['format' => Exporter::FORMAT, 'version' => Exporter::VERSION, 'data' => $data]);
     }
 
     /**

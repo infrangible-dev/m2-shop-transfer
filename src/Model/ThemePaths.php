@@ -77,8 +77,8 @@ class ThemePaths
         if ($this->paths === null) {
             $this->paths = [];
 
-            foreach ($this->collectionFactory->create() as $theme) {
-                $this->paths[ $this->variables->intValue($theme->getId()) ] = sprintf(
+            foreach ($this->collectionFactory->create()->getItems() as $theme) {
+                $this->paths[ $this->variables->intValue($theme->getData('theme_id')) ] = sprintf(
                     '%s/%s',
                     $this->variables->stringValueOrDefault($theme->getData('area')),
                     $this->variables->stringValueOrDefault($theme->getData('theme_path'))

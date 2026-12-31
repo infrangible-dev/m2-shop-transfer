@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Infrangible\ShopTransfer\Model\Type;
 
-use Exception;
 use FeWeDev\Base\Variables;
 use Infrangible\ShopTransfer\Model\BlockIds;
 use Infrangible\ShopTransfer\Model\Options;
@@ -18,6 +17,7 @@ use Infrangible\ShopTransfer\Model\StoreCodes;
 use Infrangible\ShopTransfer\Model\ThemePaths;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Model\AbstractModel;
+use Magento\Framework\Model\ResourceModel\Db\Collection\AbstractCollection;
 use Magento\Framework\Phrase;
 use Magento\Widget\Model\ResourceModel\Widget\Instance as InstanceResource;
 use Magento\Widget\Model\ResourceModel\Widget\Instance\CollectionFactory;
@@ -199,18 +199,12 @@ class Widget extends AbstractType
      */
     protected function getModels(?string $name): array
     {
-        $collection = $this->collectionFactory->create();
-
-        if ($name !== null) {
-            $collection->addFieldToFilter('title', ['eq' => $name]);
-        }
-
         $models = [];
 
-        foreach ($collection->getAllIds() as $instanceId) {
+        foreach (parent::getModels($name) as $listModel) {
             $model = $this->modelFactory->create();
 
-            $this->modelResource->load($model, $instanceId);
+            $this->modelResource->load($model, $listModel->getId());
 
             $models[] = $model;
         }
@@ -219,25 +213,12 @@ class Widget extends AbstractType
     }
 
     /**
-     * Creates an empty widget.
+     * Creates the collection of all entries.
      *
-     * @return AbstractModel
+     * @return AbstractCollection
      */
-    protected function createModel(): AbstractModel
+    protected function createCollection(): AbstractCollection
     {
-        return $this->modelFactory->create();
-    }
-
-    /**
-     * Saves a widget.
-     *
-     * @param AbstractModel $model
-     *
-     * @return void
-     * @throws Exception
-     */
-    protected function saveModel(AbstractModel $model): void
-    {
-        $this->modelResource->save($model);
+        return $this->collectionFactory->create();
     }
 }
